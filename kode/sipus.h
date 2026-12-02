@@ -79,4 +79,15 @@ void isiRekap(const DaftarTransaksi& t,
 void tampilRekap(const int rekap[][JML_BULAN],
                  const string namaKategori[]);
 
+// ---- Tambahan modul Anggota (F2) ----
+void inisialisasi(DaftarAnggota& d, int kapasitasAwal);
+void bebaskan(DaftarAnggota& d);
+bool formatIdAnggotaValid(const string& id);
+bool tambahAnggota(DaftarAnggota& d, const Anggota& a);
+Anggota* cariAnggota(DaftarAnggota& d, const string& id);
+bool ubahAnggota(DaftarAnggota& d, const string& id,
+                 const string& namaBaru, const string& prodiBaru);
+void tampilAnggota(const DaftarAnggota& d);
+void menuAnggota(DaftarAnggota& d);
+
 #endif
