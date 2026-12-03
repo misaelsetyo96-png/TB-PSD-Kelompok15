@@ -1,5 +1,6 @@
-// main.cpp - program utama SiPus (kerangka awal)
+// main.cpp - program utama SiPus
 #include <iostream>
+#include <limits>
 #include "sipus.h"
 using namespace std;
 
@@ -7,10 +8,12 @@ int main() {
     DaftarBuku buku;
     DaftarAnggota anggota;
     DaftarTransaksi transaksi;
-    inisialisasi(buku, 4); // Kapasitas awal kecil agar fitur pembesaran teruji
-    // TODO: inisialisasi anggota & transaksi
 
-    int pilihan;
+    inisialisasi(buku, 4);
+    inisialisasi(anggota, 4);
+    // TODO: inisialisasi transaksi
+
+    int pilihan = -1;
     do {
         cout << "\n===== SiPus: Perpustakaan Mini =====\n"
              << "1. Kelola Buku      5. Kembalikan Buku\n"
@@ -18,15 +21,42 @@ int main() {
              << "3. Daftar Buku      7. Laporan Bulanan\n"
              << "4. Pinjam Buku      0. Keluar\n"
              << "Pilihan: ";
-        cin >> pilihan;
-        cin.ignore();
-        switch (pilihan) {
-            case 1: /* menuBuku(buku); */ break;
-            // TODO: case 2 s.d. 7
+
+        if (!(cin >> pilihan)) {
+            if (cin.eof()) {
+                break;
+            }
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Input harus berupa angka.\n";
+            pilihan = -1;
+            continue;
         }
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        switch (pilihan) {
+            case 1:
+                /* menuBuku(buku); */
+                break;
+            case 2:
+                menuAnggota(anggota);
+                break;
+            // TODO: case 3 s.d. 7
+
+            case 0:
+                cout << "Terima kasih.\n";
+                break;
+
+            default:
+                cout << "Pilihan tidak tersedia.\n";
+                break;
+        }
+
     } while (pilihan != 0);
 
-    bebaskan(buku); // Wajib: tidak boleh ada kebocoran
-    // TODO: bebaskan anggota & transaksi
+    bebaskan(buku);
+    bebaskan(anggota);
+    // TODO: bebaskan transaksi
+
     return 0;
 }
