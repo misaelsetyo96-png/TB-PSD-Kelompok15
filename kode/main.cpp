@@ -7,7 +7,7 @@ using namespace std;
 int main() {
     DaftarBuku buku;
     DaftarAnggota anggota;
-    DaftarTransaksi transaksi{nullptr, 0, 0};
+    DaftarTransaksi transaksi;
 
     inisialisasi(buku, 4);
     inisialisasi(anggota, 4);
@@ -36,7 +36,7 @@ int main() {
 
         switch (pilihan) {
             case 1:
-                menuBuku(buku, transaksi);
+                /* menuBuku(buku); */
                 break;
             case 2:
                 menuAnggota(anggota);
