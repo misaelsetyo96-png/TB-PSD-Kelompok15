@@ -101,7 +101,12 @@ bool tambahBuku(DaftarBuku& d, const Buku& b) {
     return true;
 }
 
-bool hapusBuku(DaftarBuku& d, const string& kode) {
+bool hapusBuku(DaftarBuku& d, const DaftarTransaksi& t,
+               const string& kode) {
+    if (bukuSedangDipinjam(t, kode)) {
+        return false;
+    }
+
     Buku* ditemukan = cariKode(d, kode);
     if (ditemukan == nullptr) {
         return false;
@@ -293,7 +298,7 @@ void menuCariBuku(DaftarBuku& d) {
     }
 }
 
-void menuBuku(DaftarBuku& d) {
+void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
     int pilihan = -1;
     do {
         cout << "\n========== MENU BUKU ==========\n"
@@ -362,8 +367,13 @@ void menuBuku(DaftarBuku& d) {
         } else if (pilihan == 3) {
             string kode;
             cout << "Kode buku yang akan dihapus: "; getline(cin, kode);
-            cout << (hapusBuku(d, kode) ? "Buku berhasil dihapus.\n"
-                                        : "Buku tidak ditemukan.\n");
+            if (bukuSedangDipinjam(t, kode)) {
+                cout << "Gagal: buku masih dipinjam.\n";
+            } else if (hapusBuku(d, t, kode)) {
+                cout << "Buku berhasil dihapus.\n";
+            } else {
+                cout << "Buku tidak ditemukan.\n";
+            }
         } else if (pilihan == 4) {
             tampilBuku(d);
         } else if (pilihan == 5) {

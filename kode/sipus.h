@@ -55,12 +55,13 @@ struct DaftarTransaksi {
 void inisialisasi(DaftarBuku& d, int kapasitasAwal);
 void bebaskan(DaftarBuku& d);
 bool tambahBuku(DaftarBuku& d, const Buku& b);
-bool hapusBuku(DaftarBuku& d, const string& kode);
+bool hapusBuku(DaftarBuku& d, const DaftarTransaksi& t,
+               const string& kode);
 bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& dataBaru);
 Buku* cariKode(DaftarBuku& d, const string& kode);
 void cariJudul(const DaftarBuku& d, const string& kata);
 void tampilBuku(const DaftarBuku& d);
-void menuBuku(DaftarBuku& d);
+void menuBuku(DaftarBuku& d, const DaftarTransaksi& t);
 void menuCariBuku(DaftarBuku& d);
 void urutkanKode(DaftarBuku& d);
 void urutkanJudul(DaftarBuku& d);
@@ -69,6 +70,7 @@ int binarySearchKode(const Buku arr[], int kiri,
                      int kanan, const string& kode);
 
 // ---- Modul Anggota & Transaksi (Mahasiswa B) ----
+bool bukuSedangDipinjam(const DaftarTransaksi& t, const string& kode);
 bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b,
                 DaftarAnggota& a, const string& idAg,
                 const string& kodeBk, const Tanggal& tgl);
