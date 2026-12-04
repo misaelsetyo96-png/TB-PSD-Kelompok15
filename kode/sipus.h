@@ -56,9 +56,15 @@ void inisialisasi(DaftarBuku& d, int kapasitasAwal);
 void bebaskan(DaftarBuku& d);
 bool tambahBuku(DaftarBuku& d, const Buku& b);
 bool hapusBuku(DaftarBuku& d, const string& kode);
+bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& dataBaru);
 Buku* cariKode(DaftarBuku& d, const string& kode);
 void cariJudul(const DaftarBuku& d, const string& kata);
+void tampilBuku(const DaftarBuku& d);
+void menuBuku(DaftarBuku& d);
+void menuCariBuku(DaftarBuku& d);
 void urutkanKode(DaftarBuku& d);
+void urutkanJudul(DaftarBuku& d);
+void urutkanDipinjam(DaftarBuku& d);
 int binarySearchKode(const Buku arr[], int kiri,
                      int kanan, const string& kode);
 
