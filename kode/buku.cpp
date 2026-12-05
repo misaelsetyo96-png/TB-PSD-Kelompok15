@@ -57,6 +57,89 @@ string hurufKecil(const string& teks) {
     return hasil;
 }
 
+bool bukuSebelum(const Buku& a, const Buku& b,
+                 KriteriaUrutBuku kriteria,
+                 long long& jumlahPerbandingan) {
+    ++jumlahPerbandingan;
+    if (kriteria == KriteriaUrutBuku::Kode) {
+        return a.kode < b.kode;
+    }
+    if (kriteria == KriteriaUrutBuku::Judul) {
+        return hurufKecil(a.judul) < hurufKecil(b.judul);
+    }
+    return a.totalDipinjam > b.totalDipinjam;
+}
+
+void selectionSortBuku(Buku data[], int n,
+                       KriteriaUrutBuku kriteria,
+                       long long& jumlahPerbandingan) {
+    for (int i = 0; i < n - 1; ++i) {
+        int indeksTerpilih = i;
+        for (int j = i + 1; j < n; ++j) {
+            if (bukuSebelum(data[j], data[indeksTerpilih],
+                            kriteria, jumlahPerbandingan)) {
+                indeksTerpilih = j;
+            }
+        }
+        if (indeksTerpilih != i) {
+            Buku sementara = data[i];
+            data[i] = data[indeksTerpilih];
+            data[indeksTerpilih] = sementara;
+        }
+    }
+}
+
+void gabungBuku(Buku data[], Buku sementara[], int kiri, int tengah,
+                int kanan, KriteriaUrutBuku kriteria,
+                long long& jumlahPerbandingan) {
+    int indeksKiri = kiri;
+    int indeksKanan = tengah + 1;
+    int indeksHasil = kiri;
+    while (indeksKiri <= tengah && indeksKanan <= kanan) {
+        if (bukuSebelum(data[indeksKanan], data[indeksKiri],
+                        kriteria, jumlahPerbandingan)) {
+            sementara[indeksHasil++] = data[indeksKanan++];
+        } else {
+            // Memilih elemen kiri saat seri menjaga kestabilan Merge Sort.
+            sementara[indeksHasil++] = data[indeksKiri++];
+        }
+    }
+    while (indeksKiri <= tengah) {
+        sementara[indeksHasil++] = data[indeksKiri++];
+    }
+    while (indeksKanan <= kanan) {
+        sementara[indeksHasil++] = data[indeksKanan++];
+    }
+    for (int i = kiri; i <= kanan; ++i) {
+        data[i] = sementara[i];
+    }
+}
+
+void mergeSortBuku(Buku data[], Buku sementara[], int kiri, int kanan,
+                   KriteriaUrutBuku kriteria,
+                   long long& jumlahPerbandingan) {
+    if (kiri >= kanan) {
+        return;
+    }
+    const int tengah = kiri + (kanan - kiri) / 2;
+    mergeSortBuku(data, sementara, kiri, tengah,
+                  kriteria, jumlahPerbandingan);
+    mergeSortBuku(data, sementara, tengah + 1, kanan,
+                  kriteria, jumlahPerbandingan);
+    gabungBuku(data, sementara, kiri, tengah, kanan,
+               kriteria, jumlahPerbandingan);
+}
+
+void urutkanLaluTampil(DaftarBuku& d, KriteriaUrutBuku kriteria) {
+    long long jumlahSelectionSort = 0;
+    long long jumlahMergeSort = 0;
+    urutkanMergeDanBandingkan(d, kriteria,
+                              jumlahSelectionSort, jumlahMergeSort);
+    cout << "Perbandingan Selection Sort: " << jumlahSelectionSort << '\n'
+         << "Perbandingan Merge Sort: " << jumlahMergeSort << '\n';
+    tampilBuku(d);
+}
+
 void tampilkanBuku(const Buku& b) {
     cout << left
          << setw(10) << b.kode
@@ -247,6 +330,37 @@ void urutkanKode(DaftarBuku& d) {
     }
 }
 
+void urutkanMergeDanBandingkan(
+    DaftarBuku& d, KriteriaUrutBuku kriteria,
+    long long& jumlahSelectionSort, long long& jumlahMergeSort) {
+    jumlahSelectionSort = 0;
+    jumlahMergeSort = 0;
+    if (d.n <= 1) {
+        return;
+    }
+
+    const int n = d.n;
+    Buku* ruangKerja = new Buku[n * 3];
+    Buku* dataSelectionSort = ruangKerja;
+    Buku* dataMergeSort = ruangKerja + n;
+    Buku* sementara = ruangKerja + (2 * n);
+    for (int i = 0; i < n; ++i) {
+        dataSelectionSort[i] = d.data[i];
+        dataMergeSort[i] = d.data[i];
+    }
+
+    selectionSortBuku(dataSelectionSort, n, kriteria,
+                      jumlahSelectionSort);
+    mergeSortBuku(dataMergeSort, sementara, 0, n - 1,
+                  kriteria, jumlahMergeSort);
+
+    // Hasil Merge Sort menjadi urutan pada daftar utama.
+    for (int i = 0; i < n; ++i) {
+        d.data[i] = dataMergeSort[i];
+    }
+    delete[] ruangKerja;
+}
+
 int binarySearchKode(const Buku arr[], int kiri, int kanan,
                      const string& kode) {
     if (kiri > kanan) {
@@ -379,11 +493,11 @@ void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
         } else if (pilihan == 5) {
             menuCariBuku(d);
         } else if (pilihan == 6) {
-            urutkanKode(d); tampilBuku(d);
+            urutkanLaluTampil(d, KriteriaUrutBuku::Kode);
         } else if (pilihan == 7) {
-            urutkanJudul(d); tampilBuku(d);
+            urutkanLaluTampil(d, KriteriaUrutBuku::Judul);
         } else if (pilihan == 8) {
-            urutkanDipinjam(d); tampilBuku(d);
+            urutkanLaluTampil(d, KriteriaUrutBuku::TotalDipinjam);
         } else if (pilihan != 0) {
             cout << "Pilihan tidak tersedia.\n";
         }
