@@ -1,4 +1,3 @@
-
 #ifndef SIPUS_H
 #define SIPUS_H
 
@@ -54,6 +53,12 @@ struct DaftarBuku {
     int kapasitas;
 };
 
+enum class KriteriaUrutBuku {
+    Kode,
+    Judul,
+    TotalDipinjam
+};
+
 // Array dinamis anggota
 struct DaftarAnggota {
     Anggota* data;
@@ -85,6 +90,10 @@ void menuCariBuku(DaftarBuku& d);
 void urutkanKode(DaftarBuku& d);
 void urutkanJudul(DaftarBuku& d);
 void urutkanDipinjam(DaftarBuku& d);
+void urutkanMergeDanBandingkan(
+    DaftarBuku& d, KriteriaUrutBuku kriteria,
+    long long& jumlahSelectionSort,
+    long long& jumlahMergeSort);
 int binarySearchKode(const Buku arr[], int kiri,
                      int kanan, const string& kode);
 
